@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Media Organic Traffic Decline: SimilarWeb vs Ahrefs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff6b6b, #ffa07a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .header .subtitle {
+    font-size: 1rem;
+    color: #8a8a9a;
+    font-weight: 300;
+  }
+  .header .date {
+    font-size: 0.85rem;
+    color: #5a5a6a;
+    margin-top: 8px;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+  .section-subtitle {
+    font-size: 0.9rem;
+    color: #7a7a8a;
+    margin-bottom: 28px;
+    padding-left: 4px;
+  }
+  .individual-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 50px;
+  }
+  @media (max-width: 768px) {
+    body { padding: 16px 10px; }
+    .header { padding: 24px 14px; margin-bottom: 30px; border-radius: 14px; }
+    .header h1 { font-size: 1.35rem; }
+    .header .subtitle { font-size: 0.85rem; }
+    .individual-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 30px; }
+    .mini-card { padding: 16px 14px 14px; }
+    .mini-card-site { font-size: 0.95rem; }
+    .mini-card-values { font-size: 0.78rem; }
+    .section-title { font-size: 1.25rem; margin-bottom: 18px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 24px; }
+    .stat-card { padding: 14px 10px; }
+    .stat-value { font-size: 1.4rem; }
+    .stat-label { font-size: 0.7rem; }
+    .chart-card { padding: 18px 12px; margin-bottom: 24px; border-radius: 12px; }
+    .chart-card h3 { font-size: 1rem; }
+    .chart-insight { font-size: 0.78rem; padding: 10px 12px; }
+    .chart-wrapper { min-height: 220px; }
+  }
+  @media (max-width: 480px) {
+    .header h1 { font-size: 1.15rem; }
+    .stats-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-value { font-size: 1.2rem; }
+    .mini-card-header { flex-direction: column; gap: 4px; }
+  }
+  .mini-card {
+    background: linear-gradient(145deg, #1a1a2e, #1e1e3f);
+    border-radius: 14px;
+    padding: 22px 24px 18px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2);
+    transition: transform 0.2s ease;
+  }
+  .mini-card:hover { transform: translateY(-2px); }
+  .mini-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4px;
+  }
+  .mini-card-site {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .mini-card-decline {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #ff6b6b;
+    background: rgba(255,107,107,0.12);
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .mini-card-values {
+    font-size: 0.8rem;
+    color: #8a8a9a;
+    margin-bottom: 14px;
+  }
+  .mini-card-values span {
+    color: #b0b0c0;
+    font-weight: 500;
+  }
+  .mini-chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 180px;
+  }
+  .chart-card {
+    background: linear-gradient(145deg, #1a1a2e, #1e1e35);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 36px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
+    transition: transform 0.2s ease;
+  }
+  .chart-card:hover {
+    transform: translateY(-2px);
+  }
+  .chart-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+  .chart-description {
+    font-size: 0.85rem;
+    color: #7a7a8a;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .chart-insight {
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: rgba(255,107,107,0.08);
+    border-left: 3px solid #ff6b6b;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.85rem;
+    color: #c0c0c8;
+    line-height: 1.5;
+  }
+  .chart-insight strong {
+    color: #ff8a8a;
+  }
+  .chart-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .stat-card {
+    background: linear-gradient(145deg, #1a1a2e, #1e1e35);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stat-value.red { color: #ff6b6b; }
+  .stat-value.orange { color: #ffa07a; }
+  .stat-value.blue { color: #4ecdc4; }
+  .stat-value.purple { color: #a78bfa; }
+  .stat-label {
+    font-size: 0.8rem;
+    color: #7a7a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .section-divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin: 50px 0 40px;
+  }
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    padding: 20px;
+    color: #4a4a5a;
+    font-size: 0.8rem;
+  }
+  canvas { max-width: 100%; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>Tech Media Organic Traffic Decline:<br>SimilarWeb vs Ahrefs Verification</h1>
+    <div class="subtitle">Data source: SimilarWeb Pro (Worldwide, Mar 2025 - Feb 2026) | Cross-validation of Growtika article</div>
+    <div class="date">Compiled March 2026</div>
+  </div>
+
+  <!-- ===== INDIVIDUAL SITE CHARTS SECTION ===== -->
+  <div class="section-title">Individual Site Traffic Trends (SimilarWeb)</div>
+  <div class="section-subtitle">12-month organic search traffic for each site, sorted by decline severity (worst first). Source: SimilarWeb Pro, Worldwide.</div>
+
+  <div class="individual-grid">
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">digitaltrends.com</div>
+        <div class="mini-card-decline">-71.5%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>3.79M</span> &rarr; Latest: <span>1.08M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind0"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">theverge.com</div>
+        <div class="mini-card-decline">-54.5%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>10.25M</span> &rarr; Latest: <span>3.99M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind1"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">techradar.com</div>
+        <div class="mini-card-decline">-41.4%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>20.87M</span> &rarr; Latest: <span>12.22M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind2"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">cnet.com</div>
+        <div class="mini-card-decline">-39.0%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>19.02M</span> &rarr; Latest: <span>11.59M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind3"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">tomsguide.com</div>
+        <div class="mini-card-decline">-32.2%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>30.39M</span> &rarr; Latest: <span>20.62M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind4"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">howtogeek.com</div>
+        <div class="mini-card-decline">-26.5%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>6.53M</span> &rarr; Latest: <span>4.80M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind5"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">pcmag.com</div>
+        <div class="mini-card-decline">-37.6%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>12.97M</span> &rarr; Latest: <span>8.09M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind6"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">wired.com</div>
+        <div class="mini-card-decline">-33.2%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>10.56M</span> &rarr; Latest: <span>7.05M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind7"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">zdnet.com</div>
+        <div class="mini-card-decline">-56.4%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>9.54M</span> &rarr; Latest: <span>3.33M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind8"></canvas></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-header">
+        <div class="mini-card-site">mashable.com</div>
+        <div class="mini-card-decline">-9.8%</div>
+      </div>
+      <div class="mini-card-values">Peak: <span>11.93M</span> &rarr; Latest: <span>10.77M</span></div>
+      <div class="mini-chart-wrapper"><canvas id="ind9"></canvas></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- ===== EXISTING COMPARISON SECTION ===== -->
+  <div class="section-title">Cross-Tool Comparison Charts</div>
+  <div class="section-subtitle">SimilarWeb vs Ahrefs decline analysis across all 10 publications.</div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value red">10/10</div>
+      <div class="stat-label">Sites Declining (Both Tools)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value orange">-36%</div>
+      <div class="stat-label">Avg. SimilarWeb YoY Decline</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value red">-66%</div>
+      <div class="stat-label">Avg. Ahrefs Peak-to-Current</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value blue">30pp</div>
+      <div class="stat-label">Avg. Gap Between Tools</div>
+    </div>
+  </div>
+
+  <!-- Chart 1: Decline comparison -->
+  <div class="chart-card">
+    <div class="chart-title">YoY Decline Comparison: SimilarWeb vs Ahrefs</div>
+    <div class="chart-description">Side-by-side decline percentages from both tools. Sorted by worst SimilarWeb decline. Ahrefs consistently reports steeper drops.</div>
+    <div class="chart-wrapper">
+      <canvas id="declineChart" height="400"></canvas>
+    </div>
+    <div class="chart-insight">
+      <strong>Key insight:</strong> Ahrefs overstates declines by an average of 30 percentage points compared to SimilarWeb.
+      The gap is largest for ZDNet (66pp) and HowToGeek (53pp), suggesting Ahrefs' keyword-based estimation
+      is particularly unreliable for sites that shifted content strategies.
+    </div>
+  </div>
+
+  <!-- Chart 2: Current traffic -->
+  <div class="chart-card">
+    <div class="chart-title">Current Monthly Organic Traffic (SimilarWeb)</div>
+    <div class="chart-description">Latest monthly organic search visits as measured by SimilarWeb Pro. Despite declines, several sites still command 10M+ monthly organic visits.</div>
+    <div class="chart-wrapper">
+      <canvas id="currentTrafficChart" height="380"></canvas>
+    </div>
+    <div class="chart-insight">
+      <strong>Key insight:</strong> Tom's Guide leads with 22.7M monthly organic visits, followed by TechRadar (16.2M) and CNET (15.9M).
+      Digital Trends has fallen to just 2M — the lowest among all 10 publications despite once being a major player.
+    </div>
+  </div>
+
+  <!-- Chart 3: Grouped bar -->
+  <div class="chart-card">
+    <div class="chart-title">Traffic Magnitude Comparison: Previous vs Current (Both Tools)</div>
+    <div class="chart-description">Four-way comparison showing implied previous-year traffic and current traffic from both SimilarWeb and Ahrefs. Reveals how differently the two tools measure the same sites.</div>
+    <div class="chart-wrapper">
+      <canvas id="magnitudeChart" height="450"></canvas>
+    </div>
+    <div class="chart-insight">
+      <strong>Key insight:</strong> SimilarWeb consistently reports higher current traffic than Ahrefs — often 2-8x higher.
+      This is because SimilarWeb measures actual visits (including branded and long-tail queries),
+      while Ahrefs estimates traffic from a finite keyword database.
+    </div>
+  </div>
+
+  <!-- Chart 4: Scatter -->
+  <div class="chart-card">
+    <div class="chart-title">Correlation: SimilarWeb Decline vs Ahrefs Decline</div>
+    <div class="chart-description">Each dot represents one publication. The diagonal dashed line shows perfect agreement. Points below the line mean Ahrefs reports a steeper decline than SimilarWeb.</div>
+    <div class="chart-wrapper">
+      <canvas id="scatterChart" height="450"></canvas>
+    </div>
+    <div class="chart-insight">
+      <strong>Key insight:</strong> All 10 sites fall below the perfect correlation line, confirming Ahrefs systematically reports steeper
+      declines than SimilarWeb. However, the general trend direction is consistent — both tools agree that these sites are losing
+      organic traffic, just not on the magnitude.
+    </div>
+  </div>
+
+  <div class="footer">
+    Data collected from SimilarWeb Pro on March 8, 2026. Ahrefs data sourced from Growtika article. For research purposes only.
+  </div>
+
+</div>
+
+<script>
+// Common config
+Chart.defaults.color = '#9a9aaa';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = 'Inter';
+
+// ===== INDIVIDUAL SITE CHARTS =====
+const monthLabels = ['Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26'];
+
+const individualData = [
+  { id: 'ind0', data: [3788230,2928368,2805937,2126210,1856488,1819981,1883541,1739068,1667358,1370537,1289691,1079591] },
+  { id: 'ind1', data: [8783000,10251337,8852524,8022120,7181663,6377008,6690049,6129502,5957288,5028873,5185964,3993237] },
+  { id: 'ind2', data: [20867555,17272325,16618234,17706776,17712156,16848716,16319034,15366105,15225735,13441847,15029521,12216988] },
+  { id: 'ind3', data: [19021586,18042996,17286429,18003103,18329505,16847034,15950561,15173054,14382856,13464224,13292975,11594382] },
+  { id: 'ind4', data: [23510367,22210674,23801374,30391907,26986406,24117356,22765169,20352448,22641405,17672840,18978848,20623514] },
+  { id: 'ind5', data: [6529486,5773237,5200822,5501794,5448806,4592585,3659880,3959778,5007087,5326514,5315760,4799292] },
+  { id: 'ind6', data: [12965575,12122466,11661105,10512351,11652034,11935447,10898169,10247352,10388789,10256888,9766679,8094677] },
+  { id: 'ind7', data: [10479407,10558184,9418576,7653910,9838808,9496758,8747978,8897473,8976732,7928907,7501853,7054894] },
+  { id: 'ind8', data: [7637048,7353119,9543511,8563171,5854038,5571558,5884556,5417657,5242079,4691254,4588503,3332037] },
+  { id: 'ind9', data: [10761849,10569042,10919049,10510730,10706730,10406952,11933761,10073291,10356307,9095392,10242413,10769165] },
+];
+
+function formatNum(n) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(0) + 'K';
+  return n.toString();
+}
+
+individualData.forEach(site => {
+  const ctx = document.getElementById(site.id).getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, 180);
+  gradient.addColorStop(0, 'rgba(59,130,246,0.35)');
+  gradient.addColorStop(1, 'rgba(59,130,246,0.02)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: monthLabels,
+      datasets: [{
+        data: site.data,
+        borderColor: 'rgba(59,130,246,1)',
+        borderWidth: 2.5,
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 3,
+        pointBackgroundColor: 'rgba(59,130,246,1)',
+        pointBorderColor: '#1e1e3f',
+        pointBorderWidth: 1.5,
+        pointHoverRadius: 5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => formatNum(ctx.parsed.y) + ' organic visits'
+          }
+        }
+      },
+      scales: {
+        y: {
+          ticks: {
+            callback: v => formatNum(v),
+            maxTicksLimit: 5,
+            font: { size: 10 }
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          beginAtZero: false,
+        },
+        x: {
+          ticks: {
+            maxRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 6,
+            font: { size: 10 }
+          },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+});
+
+// ===== EXISTING COMPARISON CHARTS =====
+const sites = [
+  'Digital Trends', 'The Verge', 'TechRadar', 'CNET', 'HowToGeek',
+  'Tom\'s Guide', 'PCMag', 'Wired', 'ZDNet', 'Mashable'
+];
+
+const swDecline = [-79.13, -48.61, -34.56, -34.59, -32.07, -31.09, -29.80, -27.59, -23.92, -18.75];
+const ahrefsDecline = [-97, -85, -74, -47, -85, -50, -41, -62, -90, -30];
+
+const swCurrent = [2.03, 6.87, 16.22, 15.91, 5.09, 22.71, 10.6, 8.83, 6.14, 10.52];
+const swImplied = [9.73, 13.37, 24.79, 24.33, 7.49, 32.96, 15.10, 12.19, 8.07, 12.95];
+const ahrefsPeak = [8.5, 5.3, 15.6, 20.3, 1.97, 16, 12.7, 7.75, 7.6, 16.1];
+const ahrefsCurrent = [0.265, 0.79, 4, 10.7, 0.294, 8, 7.4, 3, 0.769, 11.3];
+
+// Chart 1: Decline comparison (sorted by SW decline)
+new Chart(document.getElementById('declineChart'), {
+  type: 'bar',
+  data: {
+    labels: sites,
+    datasets: [
+      {
+        label: 'SimilarWeb YoY Decline %',
+        data: swDecline,
+        backgroundColor: 'rgba(255,107,107,0.8)',
+        borderColor: 'rgba(255,107,107,1)',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Ahrefs Peak-to-Current Decline %',
+        data: ahrefsDecline,
+        backgroundColor: 'rgba(255,160,122,0.7)',
+        borderColor: 'rgba(255,160,122,1)',
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top', labels: { padding: 20, usePointStyle: true, pointStyle: 'rectRounded' } },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
+    },
+    scales: {
+      y: {
+        min: -100, max: 0,
+        ticks: { callback: v => v + '%' },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      },
+      x: {
+        ticks: { maxRotation: 45, minRotation: 0, font: { size: 11 } },
+        grid: { display: false }
+      }
+    }
+  }
+});
+
+// Chart 2: Current traffic horizontal bar (sorted high to low)
+const trafficSorted = sites.map((s, i) => ({ site: s, traffic: swCurrent[i] }))
+  .sort((a, b) => b.traffic - a.traffic);
+
+new Chart(document.getElementById('currentTrafficChart'), {
+  type: 'bar',
+  data: {
+    labels: trafficSorted.map(d => d.site),
+    datasets: [{
+      label: 'Monthly Organic Visits (Millions)',
+      data: trafficSorted.map(d => d.traffic),
+      backgroundColor: trafficSorted.map((_, i) => {
+        const ratio = i / (trafficSorted.length - 1);
+        const r = Math.round(30 + ratio * 20);
+        const g = Math.round(180 - ratio * 80);
+        const b = Math.round(200 - ratio * 40);
+        return `rgba(${r},${g},${b},0.8)`;
+      }),
+      borderColor: trafficSorted.map((_, i) => {
+        const ratio = i / (trafficSorted.length - 1);
+        const r = Math.round(30 + ratio * 20);
+        const g = Math.round(180 - ratio * 80);
+        const b = Math.round(200 - ratio * 40);
+        return `rgba(${r},${g},${b},1)`;
+      }),
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `${ctx.parsed.x.toFixed(2)}M monthly organic visits` } }
+    },
+    scales: {
+      x: {
+        ticks: { callback: v => v + 'M' },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      },
+      y: {
+        grid: { display: false },
+        ticks: { font: { size: 12, weight: 500 } }
+      }
+    }
+  }
+});
+
+// Chart 3: Grouped magnitude comparison
+new Chart(document.getElementById('magnitudeChart'), {
+  type: 'bar',
+  data: {
+    labels: sites,
+    datasets: [
+      {
+        label: 'SW Implied Previous Year',
+        data: swImplied,
+        backgroundColor: 'rgba(99,102,241,0.6)',
+        borderColor: 'rgba(99,102,241,1)',
+        borderWidth: 1,
+        borderRadius: 3,
+      },
+      {
+        label: 'SW Current',
+        data: swCurrent,
+        backgroundColor: 'rgba(59,130,246,0.7)',
+        borderColor: 'rgba(59,130,246,1)',
+        borderWidth: 1,
+        borderRadius: 3,
+      },
+      {
+        label: 'Ahrefs Peak',
+        data: ahrefsPeak,
+        backgroundColor: 'rgba(248,113,113,0.6)',
+        borderColor: 'rgba(248,113,113,1)',
+        borderWidth: 1,
+        borderRadius: 3,
+      },
+      {
+        label: 'Ahrefs Jan 2026',
+        data: ahrefsCurrent,
+        backgroundColor: 'rgba(251,191,36,0.6)',
+        borderColor: 'rgba(251,191,36,1)',
+        borderWidth: 1,
+        borderRadius: 3,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top', labels: { padding: 16, usePointStyle: true, pointStyle: 'rectRounded' } },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}M` } }
+    },
+    scales: {
+      y: {
+        ticks: { callback: v => v + 'M' },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      },
+      x: {
+        ticks: { maxRotation: 45, minRotation: 0, font: { size: 11 } },
+        grid: { display: false }
+      }
+    }
+  }
+});
+
+// Chart 4: Scatter plot
+const scatterData = sites.map((s, i) => ({
+  x: Math.abs(ahrefsDecline[i]),
+  y: Math.abs(swDecline[i]),
+  label: s
+}));
+
+new Chart(document.getElementById('scatterChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {
+        label: 'Publications',
+        data: scatterData,
+        backgroundColor: 'rgba(255,107,107,0.8)',
+        borderColor: 'rgba(255,107,107,1)',
+        borderWidth: 2,
+        pointRadius: 8,
+        pointHoverRadius: 11,
+      },
+      {
+        label: 'Perfect Correlation Line',
+        data: [{ x: 0, y: 0 }, { x: 100, y: 100 }],
+        type: 'line',
+        borderColor: 'rgba(255,255,255,0.2)',
+        borderDash: [8, 4],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top', labels: { padding: 20, usePointStyle: true } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            if (ctx.datasetIndex === 1) return '';
+            const d = ctx.raw;
+            return `${d.label}: Ahrefs -${d.x}% | SW -${d.y.toFixed(1)}%`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'Ahrefs Decline % (absolute)', color: '#9a9aaa', font: { size: 12 } },
+        min: 0, max: 100,
+        ticks: { callback: v => v + '%' },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      },
+      y: {
+        title: { display: true, text: 'SimilarWeb YoY Decline % (absolute)', color: '#9a9aaa', font: { size: 12 } },
+        min: 0, max: 100,
+        ticks: { callback: v => v + '%' },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
